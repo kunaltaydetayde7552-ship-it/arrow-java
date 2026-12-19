@@ -1399,6 +1399,22 @@ public class TestListVector {
     }
   }
 
+  @Test
+  public void testRejectsOffsetBeyondLoadedChildValueCount() {
+    try (ListVector list = ListVector.empty("list", allocator)) {
+      list.addOrGetVector(FieldType.nullable(MinorType.INT.getType()));
+      list.allocateNew();
+      list.getDataVector().setValueCount(1);
+      list.setLastSet(0);
+      list.getOffsetBuffer().setInt(0, 0);
+      list.getOffsetBuffer().setInt(BaseRepeatedValueVector.OFFSET_WIDTH, 2);
+
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> list.setValueCount(1));
+      assertTrue(exception.getMessage().contains("exceeds child vector value count"));
+    }
+  }
+
   private void writeIntValues(UnionListWriter writer, int[] values) {
     writer.startList();
     for (int v : values) {

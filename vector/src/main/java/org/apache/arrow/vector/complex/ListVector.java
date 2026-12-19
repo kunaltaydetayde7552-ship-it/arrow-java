@@ -907,6 +907,7 @@ public class ListVector extends BaseRepeatedValueVector
     /* valueCount for the data vector is the current end offset */
     final int childValueCount =
         (valueCount == 0) ? 0 : offsetBuffer.getInt((lastSet + 1) * OFFSET_WIDTH);
+    validateChildValueCount(childValueCount);
     /* set the value count of data vector and this will take care of
      * checking whether data buffer needs to be reallocated.
      */

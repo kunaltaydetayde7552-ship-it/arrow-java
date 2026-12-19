@@ -354,6 +354,21 @@ public abstract class BaseRepeatedValueVector extends BaseValueVector
     return vector.getValueCount();
   }
 
+  /**
+   * Validates that offsets from a repeated vector do not ask the child vector to expose values
+   * that were not present in the record batch's child field node. This check must run before
+   * delegating to the child vector, since setValueCount may allocate based on the requested count.
+   */
+  protected final void validateChildValueCount(int childValueCount) {
+    if (childValueCount > vector.getValueCount()) {
+      throw new IllegalArgumentException(
+          "Repeated vector offset "
+              + childValueCount
+              + " exceeds child vector value count "
+              + vector.getValueCount());
+    }
+  }
+
   /** Returns the value count for inner data vector at a particular index. */
   public int getInnerValueCountAt(int index) {
     return offsetBuffer.getInt((index + 1) * OFFSET_WIDTH)
@@ -383,6 +398,7 @@ public abstract class BaseRepeatedValueVector extends BaseValueVector
     }
     final int childValueCount =
         valueCount == 0 ? 0 : offsetBuffer.getInt(valueCount * OFFSET_WIDTH);
+    validateChildValueCount(childValueCount);
     vector.setValueCount(childValueCount);
   }
 }
